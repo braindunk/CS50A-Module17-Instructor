@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>CS50A Module 17 Live CSS Animation Example</title>
+    <style>
+      body {
+        padding: 100px;
+      }
+      div {
+        width: 100px;
+        height: 100px;
+        background-color: purple;
+        animation-name: spin;
+        animation-duration: 5s;
+        animation-delay: 1s;
+        animation-iteration-count: infinite;
+        animation-direction: alternate;
+      }
+
+      /* define a keyframe animation sequence */
+      @keyframes spin {
+        /* start of timeline = 0% */
+        0% {
+          transform: rotate(0deg) scale(0.5);
+          background-color: purple;
+        }
+
+        20% {
+          background-color: orange;
+        }
+
+        40% {
+          background-color: red;
+        }
+
+        50% {
+          transform: rotate(180deg) translateX(100px);
+        }
+
+        60% {
+          background-color: blue;
+        }
+
+        80% {
+          background-color: green;
+        }
+
+        /* end of timeline = 100% */
+        100% {
+          transform: rotate(360deg) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div></div>
+  </body>
+</html>

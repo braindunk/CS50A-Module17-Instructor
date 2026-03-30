@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width">
+	<title>CS50A Module 17 Slideshow Example 2: Timed Using Keyframe Animation</title>
+  <style>
+    /* define keyframe-based animation that changes opacity over time */
+    @keyframes fade {
+      0% { 
+        opacity: 0; 
+      }
+      11.11% { 
+        opacity: 1; 
+      }
+      33.33% { 
+        opacity: 1; 
+      }
+      44.44% { 
+        opacity: 0; 
+      }
+      100% { 
+        opacity: 0; 
+      }
+    }
+
+    /* define keyframe-based animation that changes opacity + left over time */
+    @keyframes fadeleft {
+      0% { 
+        opacity: 0;
+        left: 100%;
+        transform:rotate(180deg);
+      }
+      11.11% { 
+        opacity: 1; 
+        left: 0;
+        transform:rotate(0deg);
+      }
+      33.33% { 
+        opacity: 1;
+        left: 0;
+        transform:rotate(0deg);
+      }
+      44.44% { 
+        opacity: 0;
+        left: 0;
+        transform:rotate(0deg);
+      }
+      100% { 
+        opacity: 0; 
+        left: -100%;
+        transform:rotate(-180deg);
+      }
+    }
+
+    .slideshow { 
+      position:relative; 
+      height:332px; 
+      width:500px; 
+      outline: 1px solid blue;
+      overflow: hidden;
+    }
+    .slideshow .slide { 
+      position:absolute; 
+      left:0; 
+      right:0; 
+      width:500px;
+      height:332px;
+      max-width:100%;
+      opacity:0; 
+      animation-name: fadeleft; 
+      animation-duration: 15s; 
+      animation-iteration-count: infinite; 
+    }
+    .slideshow .slide:nth-child(1) { 
+      animation-delay: 0s;  
+    }
+    .slideshow .slide:nth-child(2) { 
+      animation-delay: 3s;  
+    }
+    .slideshow .slide:nth-child(3) { 
+      animation-delay: 6s;  
+    }
+    .slideshow .slide:nth-child(4) { 
+      animation-delay: 9s;  
+    }
+    /*
+    Each slide shows for 3 secs, so set delay to 3s times slide number
+    and set overall duration to 3s times total count of slides: 3x4 = 12s
+    .slideshow .slide:nth-child(5) { 
+      animation-delay: 12s;  
+    }
+    */
+  </style>
+</head>
+<body>
+  <div class="slideshow">
+    <div class="slide" style="background-color:red;">
+    </div>
+    <div class="slide" style="background-color:green;">
+    </div>
+    <div class="slide" style="background-color:blue;">
+    </div>
+    <div class="slide" style="background-color:yellow;">
+    </div>
+  </div>
+<!-- see: https://snook.ca/technical/fade/fade-css.html -->
+</body>
+</html>

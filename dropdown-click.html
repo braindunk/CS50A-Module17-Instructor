@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width">
+	<title>CS50A Module 17 Dropdown Menu on Click</title>
+  <style>
+    /* checkbox used for ability of user to click on label to toggle checked state
+      selector more generally could be: input[type=checkbox] */
+    .toggle {
+      display: none;
+    }
+    .toggle:checked ~ label {
+      background:red;
+      color:white;
+    }
+    /* parent nav for menus */
+    .dropdown {
+      margin-top: 20px;
+    }
+    /* clickable label for checkbox */
+    .dropdown > label {
+      padding: 10px;
+      border: 2px solid #ccc;
+    }
+    /* dropdown menu, initially hidden */
+    .dropdown > ul {
+      display: none;
+      position: absolute;
+      background-color: #fff;
+      padding: 10px;
+      border: 1px solid #ddd;
+      z-index: 1;
+      list-style-type: none;
+    }
+    /* reveal dropdown menu when prior checkbox element is checked */
+    .toggle:checked ~ ul {
+      display: block;
+    }
+    li {
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+	<nav class="dropdown" role="navigation">
+    <!-- using checkbox is a great way to support user click interactions for changing css rules -->
+		<input type="checkbox" class="toggle" id="toggle1">
+		<label for="toggle1">Menu 1</label>
+		<ul>
+			<li><a href="#">Link One</a></li>
+			<li><a href="#">Link Two</a></li>
+			<li><a href="#">Link Three</a></li>
+			<li><a href="#">Link Four</a></li>
+		</ul>
+	</nav>
+	<main> 
+	<h1>
+		Main Content: CSS Checked Dropdown Menu
+	</h1>
+	<p>
+		This technique relies on CSS :checked pseudo-class.
+	</p>
+	<p>
+		By combining rules with selectors for a checkbox's checked state, this technique shows or hides a child list.
+	</p>
+	<p>
+		<em>Because this requires the user to click on the parent menu item, it may not contain a hyperlink.</em>
+	</p>
+	</main> 
+</body>
+</html>

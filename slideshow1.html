@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width">
+	<title>CS50A Module 17 Slideshow Example 1: Interactive Using Focus</title>
+  <style>
+    html,
+    body {
+      height: 100%;
+      padding: 0;
+      margin: 0;
+    }
+
+    body {
+      background: #000;
+    }
+
+
+    /* project unique slide graphics settings, completely whatever you want them to be (optional) */
+
+    .slide-contents img {
+      max-width: 600px;
+      max-height: auto;
+      border-radius: 20px;
+      box-shadow: 0 0 80px rgba(255, 255, 255, 1);
+    }
+
+    .slide-contents div {
+      width: 600px;
+      height: 450px;
+      border-radius: 20px;
+      box-shadow: 0 0 80px rgba(255, 255, 255, 1);
+      text-align:center;
+      line-height:450px;
+      color:#fff;
+      font-size:36px;
+    }
+
+
+    /* mask the overflowing content, this will prevent scrollbars (optional) */
+
+    .slideshow-mask {
+      display: block;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+
+    /* base style for the slider, you can place or size as you like (optional) */
+
+    .slideshow {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: none;
+      width: 96%;
+      height: 100%;
+      margin-left: 2%;
+      z-index: 1;
+    }
+
+
+    /* inital trick to hide the slider from everyone */
+
+    .slideshow {
+      position: relative;
+      display: none;
+    }
+
+
+    /* ... then a simple hack to only show for browsers that support :nth-child */
+
+    body:nth-child(2) .slideshow {
+      display: block;
+    }
+
+
+    /* style the slides */
+
+    .slideshow .slide {
+      display: block;
+      position: absolute;
+      left: 40px;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      padding-left: 0;
+      padding-right: 40px;
+      z-index: 100;
+      outline: 0;
+      /* kill the focus rect! */
+    }
+
+
+    /* style the forward arrow */
+
+    .slideshow .slide {
+      background: url('arrow-right.svg') no-repeat right center;
+      background-size: 25px auto;
+    }
+
+
+    /* style the forward arrow hover state */
+
+    .slideshow .slide:hover {
+      background-image: url('arrow-right-hover.svg');
+      cursor: pointer;
+    }
+
+
+    /* reveal the focused slide, including last child for when there is no focus */
+
+    .slideshow .slide:target,
+    .slideshow .slide:target:hover,
+    .slideshow .slide:focus,
+    .slideshow .slide:focus:hover,
+    .slideshow .slide:last-child,
+    .slideshow .slide:last-child:hover {
+      left: 40px;
+      right: 40px;
+      padding-left: 0;
+      padding-right: 0;
+      background: transparent;
+      z-index: 101;
+      cursor: default;
+    }
+
+
+    /* affect slides that have been navigated past the current */
+
+    .slideshow .slide:target ~ .slide,
+    .slideshow .slide:focus ~ .slide {
+      padding-left: 40px;
+      padding-right: 0;
+      left: 0;
+      right: 40px;
+    }
+
+
+    /* style the previous arrow */
+
+    .slideshow .slide:target ~ .slide,
+    .slideshow .slide:focus ~ .slide {
+      background: url('arrow-left.svg') no-repeat left center;
+      background-size: 25px auto;
+    }
+
+
+    /* style the previous arrow hover state */
+
+    .slideshow .slide:target ~ .slide:hover,
+    .slideshow .slide:focus ~ .slide:hover {
+      background-image: url('arrow-left-hover.svg');
+    }
+
+
+    /* by default hide all slide contents, if animation is removed 
+      this is required to snap slides on or off */
+
+    .slideshow .slide .slide-outer {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+
+    /* slide-inner is purely used for centering of the slide,
+      using the table vertical center method. */
+
+    .slideshow .slide .slide-outer .slide-inner {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      width: 100%;
+      height: 100%;
+    }
+
+
+    /* a wrapper that holds whatever you wish to put in your slide, 
+      needs inline-block to center properly */
+
+    .slideshow .slide .slide-outer .slide-inner .slide-contents {
+      position: relative;
+      display: inline-block;
+    }
+
+
+    /* for the focused or last child, show the slide contents */
+
+    .slideshow .slide:target .slide-outer,
+    .slideshow .slide:focus .slide-outer,
+    .slideshow .slide:last-child .slide-outer {
+      display: block;
+      /* if they don't support display table */
+      display: table;
+    }
+
+
+    /* override the last-child slide if a slide has been focused */
+
+    .slideshow .slide:target ~ .slide:last-child,
+    .slideshow .slide:focus ~ .slide:last-child {
+      cursor: pointer;
+    }
+
+
+    /* override the last-child slide contents if a slide has been focused */
+
+    .slideshow .slide:target ~ .slide:last-child .slide-outer,
+    .slideshow .slide:focus ~ .slide:last-child .slide-outer {
+      display: none;
+    }
+
+
+    /* make sure the slide graphics appear above everything else */
+
+    .slideshow .slide .slide-outer .slide-contents {
+      z-index: 102;
+      text-align: left;
+      /* override the centering back to defaults */
+    }
+
+
+    /* annoyingly the only "required" arbitrary part of the css -- 
+      the following means the back arrow is supported for 
+      up to 20 slides. If you need more, just extend. 
+      This could be fixed if there was a selector like "~"
+      or "+" which would work backwards through siblings.
+      */
+
+    .slideshow .slide:target ~ .slide:nth-child(1),
+    .slideshow .slide:focus ~ .slide:nth-child(1) {
+      z-index: 99;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(2),
+    .slideshow .slide:focus ~ .slide:nth-child(2) {
+      z-index: 98;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(3),
+    .slideshow .slide:focus ~ .slide:nth-child(3) {
+      z-index: 97;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(4),
+    .slideshow .slide:focus ~ .slide:nth-child(4) {
+      z-index: 96;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(5),
+    .slideshow .slide:focus ~ .slide:nth-child(5) {
+      z-index: 95;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(6),
+    .slideshow .slide:focus ~ .slide:nth-child(6) {
+      z-index: 94;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(7),
+    .slideshow .slide:focus ~ .slide:nth-child(7) {
+      z-index: 93;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(8),
+    .slideshow .slide:focus ~ .slide:nth-child(8) {
+      z-index: 92;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(9),
+    .slideshow .slide:focus ~ .slide:nth-child(9) {
+      z-index: 91;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(10),
+    .slideshow .slide:focus ~ .slide:nth-child(10) {
+      z-index: 90;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(11),
+    .slideshow .slide:focus ~ .slide:nth-child(11) {
+      z-index: 89;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(12),
+    .slideshow .slide:focus ~ .slide:nth-child(12) {
+      z-index: 88;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(13),
+    .slideshow .slide:focus ~ .slide:nth-child(13) {
+      z-index: 87;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(14),
+    .slideshow .slide:focus ~ .slide:nth-child(14) {
+      z-index: 86;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(15),
+    .slideshow .slide:focus ~ .slide:nth-child(15) {
+      z-index: 85;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(16),
+    .slideshow .slide:focus ~ .slide:nth-child(16) {
+      z-index: 84;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(17),
+    .slideshow .slide:focus ~ .slide:nth-child(17) {
+      z-index: 83;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(18),
+    .slideshow .slide:focus ~ .slide:nth-child(18) {
+      z-index: 82;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(19),
+    .slideshow .slide:focus ~ .slide:nth-child(19) {
+      z-index: 81;
+    }
+
+    .slideshow .slide:target ~ .slide:nth-child(20),
+    .slideshow .slide:focus ~ .slide:nth-child(20) {
+      z-index: 80;
+    }
+  </style>
+</head>
+<body>
+<!-- outer masking parent element uses overflow -->
+<div class="slideshow-mask">
+	<!-- very wide container to hold all slides horizontally -->
+	<ul class="slideshow">
+		<!-- each slide is contained in a list item -->
+		<li class="slide" tabindex="1"> 
+			<!-- outer slide container used to animate slide -->
+			<span class="slide-outer"> 
+				<!-- inner slide container used just to center content within -->
+				<span class="slide-inner"> 
+					<!-- final slide container can hold an image or other content -->
+					<span class="slide-contents"> 
+						<div style="background-color:red;">
+              1
+						</div>
+					</span>
+				</span>
+			</span>
+		</li>
+		<li class="slide" tabindex="1">
+			<span class="slide-outer">
+				<span class="slide-inner">
+					<span class="slide-contents"> 
+						<div style="background-color:blue;">
+              2
+						</div>
+						<!-- img -->
+					</span>
+				</span>
+			</span>
+		</li>
+		<li class="slide" tabindex="1">
+			<span class="slide-outer">
+				<span class="slide-inner">
+					<span class="slide-contents">
+						<div style="background-color:green;">
+              3
+						</div>
+						<!-- img -->
+					</span>
+				</span>
+			</span>
+		</li>
+		<li class="slide" tabindex="1">
+			<span class="slide-outer">
+				<span class="slide-inner">
+					<span class="slide-contents"> 
+						<div style="background-color:orange;">
+              4
+						</div>
+						<!-- img -->
+					</span>
+				</span>
+			</span>
+		</li>
+		<li class="slide" tabindex="1"> 
+			<span class="slide-outer">
+				<span class="slide-inner">
+					<span class="slide-contents"> 
+						<div style="background-color:purple;">
+              5
+						</div>
+						<!-- img -->
+					</span>
+				</span>
+			</span> 
+		</li>
+	</ul>
+</div>
+<!-- tabindex set to 1 on li needed for webkit (chrome, safari) -->
+<!-- see: https://stackoverflow.com/questions/21647389/implement-a-css-only-slideshow-carousel-with-next-and-previous-buttons -->
+</body>
+</html>
